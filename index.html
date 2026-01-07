@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Math Rush - Game Edukasi</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .game {
+      max-width: 420px;
+      background: #fff;
+      margin: 60px auto;
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .soal {
+      font-size: 26px;
+      margin: 20px 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 18px;
+      text-align: center;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #43cea2;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .game-over {
+      color: red;
+      font-weight: bold;
+      margin-top: 15px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game">
+  <h1>🧠 Math Rush</h1>
+  <p>Jawab soal sebelum waktu habis!</p>
+
+  <div class="info">
+    <span>Skor: <span id="skor">0</span></span>
+    <span>❤️ <span id="nyawa">3</span></span>
+  </div>
+
+  <div class="info">
+    <span>Waktu: <span id="waktu">10</span>s</span>
+    <span>High: <span id="high">0</span></span>
+  </div>
+
+  <div class="soal" id="soal">---</div>
+
+  <input type="number" id="jawaban" placeholder="Jawaban kamu">
+  <button onclick="cekJawaban()">Jawab</button>
+
+  <div class="game-over" id="gameOver">
+    GAME OVER 😢  
+    <br>
+    <button onclick="resetGame()">Main Lagi</button>
+  </div>
+</div>
+
+<script>
+let skor = 0;
+let nyawa = 3;
+let waktu = 10;
+let timer;
+let jawabanBenar = 0;
+let level = 1;
+
+const skorEl = document.getElementById("skor");
+const nyawaEl = document.getElementById("nyawa");
+const waktuEl = document.getElementById("waktu");
+const soalEl = document.getElementById("soal");
+const jawabanInput = document.getElementById("jawaban");
+const gameOverEl = document.getElementById("gameOver");
+
+let highScore = localStorage.getItem("mathHigh") || 0;
+document.getElementById("high").textContent = highScore;
+
+function acakSoal() {
+  const max = 10 + level * 5;
+  let a = Math.floor(Math.random() * max);
+  let b = Math.floor(Math.random() * max) + 1;
+  const ops = ["+", "-", "×", "÷"];
+  const op = ops[Math.floor(Math.random() * ops.length)];
+
+  switch (op) {
+    case "+": jawabanBenar = a + b; break;
+    case "-": jawabanBenar = a - b; break;
+    case "×": jawabanBenar = a * b; break;
+    case "÷":
+      jawabanBenar = Math.floor(a / b);
+      a = jawabanBenar * b;
+      break;
+  }
+
+  soalEl.textContent = `${a} ${op} ${b}`;
+}
+
+function mulaiTimer() {
+  clearInterval(timer);
+  waktu = Math.max(5, 10 - level);
+  waktuEl.textContent = waktu;
+
+  timer = setInterval(() => {
+    waktu--;
+    waktuEl.textContent = waktu;
+    if (waktu === 0) {
+      salah();
+    }
+  }, 1000);
+}
+
+function cekJawaban() {
+  if (parseInt(jawabanInput.value) === jawabanBenar) {
+    skor++;
+    skorEl.textContent = skor;
+    if (skor % 5 === 0) level++;
+    lanjut();
+  } else {
+    salah();
+  }
+}
+
+function salah() {
+  nyawa--;
+  nyawaEl.textContent = nyawa;
+  if (nyawa <= 0) {
+    selesai();
+  } else {
+    lanjut();
+  }
+}
+
+function lanjut() {
+  jawabanInput.value = "";
+  acakSoal();
+  mulaiTimer();
+}
+
+function selesai() {
+  clearInterval(timer);
+  gameOverEl.style.display = "block";
+
+  if (skor > highScore) {
+    localStorage.setItem("mathHigh", skor);
+    document.getElementById("high").textContent = skor;
+  }
+}
+
+function resetGame() {
+  skor = 0;
+  nyawa = 3;
+  level = 1;
+  skorEl.textContent = 0;
+  nyawaEl.textContent = 3;
+  gameOverEl.style.display = "none";
+  lanjut();
+}
+
+lanjut();
+</script>
+
+</body>
+</html>
